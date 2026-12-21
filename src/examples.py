@@ -113,15 +113,15 @@ ORDER BY ?status DESC(?budget)
 """,
     },
     "Follow links": {
-        "Alf Eckbauer's chain of managers": """SELECT ?manager ?title WHERE {
-  ?alf foaf:name "Alf Eckbauer" ;
+        "Karla Hamilton's chain of managers": """SELECT ?manager ?title WHERE {
+  ?employee foaf:name "Karla Hamilton" ;
        org:reportsTo+ ?m .
   ?m foaf:name ?manager ;
      ex:jobTitle ?title .
 }
 """,
-        "Who works with Hanno Jacob?": """SELECT DISTINCT ?colleague ?project WHERE {
-  ?hanno foaf:name "Hanno Jacob" ;
+        "Who works with Carmen Harris?": """SELECT DISTINCT ?colleague ?project WHERE {
+  ?hanno foaf:name "Carmen Harris" ;
          ex:worksOn ?p .
   ?other ex:worksOn ?p ;
          foaf:name ?colleague .
@@ -156,36 +156,36 @@ ORDER BY DESC(?people)
   FILTER(STR(?a) < STR(?b))
 }
 """,
-        "Everything about the Atlas project": "DESCRIBE ex:proj_atlas\n",
+        "Everything about the Atlas project": "DESCRIBE ex:project_atlas\n",
     },
     "Change the data": {
         "Hire someone": """INSERT DATA {
-  ex:mira_patel a ex:Employee ;
+  ex:employee_mira_patel a ex:Employee ;
       foaf:name "Mira Patel" ;
       ex:jobTitle "Data Scientist" ;
       ex:level "Mid" ;
       ex:hireDate "2026-12-18"^^xsd:date ;
-      org:memberOf ex:dept_data ;
+      org:memberOf ex:department_data ;
       org:basedAt ex:office_lisbon ;
-      org:reportsTo ex:margitta_reinhardt ;
+      org:reportsTo ex:employee_melissa_reeves ;
       ex:hasSkill ex:skill_python, ex:skill_statistics ;
-      ex:worksOn ex:proj_beacon .
+      ex:worksOn ex:project_beacon .
 }
 """,
-        "Move Alf Eckbauer to Lisbon": """DELETE { ?alf org:basedAt ?old }
-INSERT { ?alf org:basedAt ex:office_lisbon }
+        "Move Karla Hamilton to Lisbon": """DELETE { ?employee org:basedAt ?old }
+INSERT { ?employee org:basedAt ex:office_lisbon }
 WHERE {
-  ?alf foaf:name "Alf Eckbauer" ;
+  ?employee foaf:name "Karla Hamilton" ;
        org:basedAt ?old .
 }
 """,
-        "Mark Atlas as completed": """DELETE { ex:proj_atlas ex:status ?old }
-INSERT { ex:proj_atlas ex:status "Completed" ;
+        "Mark Atlas as completed": """DELETE { ex:project_atlas ex:status ?old }
+INSERT { ex:project_atlas ex:status "Completed" ;
                        ex:endDate "2026-12-18"^^xsd:date }
-WHERE { ex:proj_atlas ex:status ?old }
+WHERE { ex:project_atlas ex:status ?old }
 """,
-        "Remove Mira Patel again": """DELETE WHERE { ex:mira_patel ?p ?o } ;
-DELETE WHERE { ?s ?p ex:mira_patel }
+        "Remove Mira Patel again": """DELETE WHERE { ex:employee_mira_patel ?p ?o } ;
+DELETE WHERE { ?s ?p ex:employee_mira_patel }
 """,
     },
 }

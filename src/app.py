@@ -1,5 +1,5 @@
 # src/app.py
-"""Quillmoor knowledge graph: explore a fictional company's people, projects and skills with SPARQL.
+"""Acme knowledge graph: explore a fictional company's people, projects and skills with SPARQL.
 
 Run with:  streamlit run src/app.py
 """
@@ -10,7 +10,7 @@ import state
 import ui
 from views import explore, learn, overview, query, schema_page
 
-st.set_page_config(page_title="Quillmoor knowledge graph", page_icon=":material/hub:", layout="wide")
+st.set_page_config(page_title="Acme knowledge graph", page_icon=":material/hub:", layout="wide")
 state.init()
 ui.load_css()
 st.logo(str(ui.LOGO), size="large")

@@ -215,7 +215,7 @@ def check_record(g: Graph, turtle: str) -> RecordCheck:
     return check
 
 
-BROKEN_RECORD = """ex:sam_okafor a ex:Employee ;
+BROKEN_RECORD = """ex:employee_sam_okafor a ex:Employee ;
     foaf:name "Sam Okafor" ;
     ex:jobTitle "Data Engineer" ;
     ex:level "Intern" ;
@@ -225,14 +225,14 @@ BROKEN_RECORD = """ex:sam_okafor a ex:Employee ;
     ex:hasSkill ex:skill_python .
 """
 
-VALID_RECORD = """ex:sam_okafor a ex:Employee ;
+VALID_RECORD = """ex:employee_sam_okafor a ex:Employee ;
     foaf:name "Sam Okafor" ;
     ex:jobTitle "Data Engineer" ;
     ex:level "Mid" ;
     ex:hireDate "2027-03-01"^^xsd:date ;
-    org:memberOf ex:dept_data ;
+    org:memberOf ex:department_data ;
     org:basedAt ex:office_lisbon ;
-    org:reportsTo ex:margitta_reinhardt ;
+    org:reportsTo ex:employee_melissa_reeves ;
     ex:hasSkill ex:skill_python, ex:skill_sql .
 """
 
@@ -244,7 +244,7 @@ FUNNELS = {
                                    '?person org:basedAt/ex:city "Lisbon" .',
                                    '?person ex:hasSkill/rdfs:label "React" .'],
     "Senior engineers who know Kubernetes": ["?person a ex:Employee .",
-                                             "?person org:memberOf ex:dept_engineering .",
+                                             "?person org:memberOf ex:department_engineering .",
                                              '?person ex:level "Senior" .',
                                              "?person ex:hasSkill ex:skill_kubernetes ."],
 }
@@ -336,11 +336,11 @@ It groups people by the office they are based at.""",
 ORDER BY ?name""",
            "The names Financial Modeling and Nimbus are spelled exactly as in the graph, because the prompt "
            "lists them."),
-    Sample("Move Alf Eckbauer to the Lisbon office",
+    Sample("Move Karla Hamilton to the Lisbon office",
            """DELETE { ?p org:basedAt ?old }
 INSERT { ?p org:basedAt ex:office_lisbon }
 WHERE {
-  ?p foaf:name "Alf Eckbauer" ;
+  ?p foaf:name "Karla Hamilton" ;
      org:basedAt ?old .
 }""",
            "This request changes the data, so the app never runs the query by itself. You read it first and "

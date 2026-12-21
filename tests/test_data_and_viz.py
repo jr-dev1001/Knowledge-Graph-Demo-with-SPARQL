@@ -53,12 +53,12 @@ def test_schema_documents_every_kind_and_feeds_the_prompt():
 
 def test_neighbourhood_keeps_the_focus_and_respects_filters():
     g = fresh_graph()
-    focus = EX.alf_eckbauer
+    focus = EX.employee_karla_hamilton
     one, _ = neighbourhood(g, focus, 1, {"employee", "skill", "department", "office", "project"})
-    assert one[focus] == 0 and EX.denise_stephens in one and EX.dept_data in one
+    assert one[focus] == 0 and EX.employee_jamie_gentry in one and EX.department_data in one
     people_only, _ = neighbourhood(g, focus, 2, {"employee"})
     assert all((n, RDF.type, EX.Employee) in g for n in people_only)
-    capped, _ = neighbourhood(g, EX.dept_engineering, 2, {k.key for k in KINDS}, limit=40)
+    capped, _ = neighbourhood(g, EX.department_engineering, 2, {k.key for k in KINDS}, limit=40)
     assert len(capped) <= 40
 
 
@@ -72,11 +72,11 @@ def test_company_view_leaves_out_skills():
 def test_diagrams_are_self_contained_and_write_no_files(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     g = fresh_graph()
-    html = graph_html(g, *neighbourhood(g, EX.proj_atlas, 1, {"employee", "skill"}), focus=EX.proj_atlas)
+    html = graph_html(g, *neighbourhood(g, EX.project_atlas, 1, {"employee", "skill"}), focus=EX.project_atlas)
     for page in (html, schema_html(counts(g))):
         assert "cdnjs" not in page and "jsdelivr" not in page and "unpkg" not in page   # works offline
         assert "vis.Network" in page
-    assert json.dumps("Kenneth Matthäi") in html         # the project lead is drawn and named
+    assert json.dumps("Nicholas Carr") in html         # the project lead is drawn and named
     assert list(tmp_path.iterdir()) == []
 
 

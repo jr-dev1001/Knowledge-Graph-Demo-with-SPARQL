@@ -1,4 +1,4 @@
-# Streamlit settings for the Quillmoor knowledge graph.
+# Streamlit settings for the Acme knowledge graph.
 
 [server]
 enableStaticServing = true      # serves src/static (fonts, logo) at /app/static/

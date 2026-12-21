@@ -17,7 +17,7 @@ DEFAULT_MODEL = "gpt-4o-mini"
 MAX_QUESTION_CHARS = 300      # caps input cost per call
 MAX_OUTPUT_TOKENS = 400       # caps output cost per call (a query is ~40-120 tokens)
 
-SYSTEM_PROMPT = """You turn questions about Quillmoor, a fictional software company, into ONE SPARQL 1.1 query
+SYSTEM_PROMPT = """You turn questions about Acme, a fictional software company, into ONE SPARQL 1.1 query
 over its RDF knowledge graph.
 
 These prefixes are already declared. Do NOT write PREFIX lines:
@@ -27,8 +27,8 @@ These prefixes are already declared. Do NOT write PREFIX lines:
 Schema (class, then each property, what it points to, and how many):
 {schema}
 
-Naming: people are ex:firstname_lastname; others are ex:dept_..., ex:office_..., ex:proj_..., ex:skill_...,
-ex:cat_... . Never guess an IRI: match on names instead, e.g. ?s rdfs:label "Python" or
+Naming: every IRI is the kind of thing plus its name: ex:employee_..., ex:department_..., ex:office_...,
+ex:project_..., ex:skill_..., ex:category_... . Never guess an IRI: match on names instead, e.g. ?s rdfs:label "Python" or
 FILTER(CONTAINS(LCASE(?name), "priya")). Use the exact spelling from the lists of existing names above.
 
 Rules:
@@ -47,9 +47,9 @@ SELECT ?name ?title WHERE {{
 }}
 ORDER BY ?name
 
-Example: "Everyone in Margitta Reinhardt's organisation"
+Example: "Everyone in Melissa Reeves's organisation"
 SELECT ?name ?title WHERE {{
-  ?boss foaf:name "Margitta Reinhardt" .
+  ?boss foaf:name "Melissa Reeves" .
   ?person org:reportsTo+ ?boss ; foaf:name ?name ; ex:jobTitle ?title .
 }}
 ORDER BY ?name"""
