@@ -1,0 +1,63 @@
+@prefix ex:   <http://example.org/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix org:  <http://www.w3.org/ns/org#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# SHACL shapes: what a valid Quillmoor graph looks like.
+# The app also reads these shapes to document the schema and to describe it
+# to the language model, so they are the single source of truth for the data's shape.
+
+ex:EmployeeShape a sh:NodeShape ;
+    sh:targetClass ex:Employee ;
+    sh:property
+        [ sh:path foaf:name ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ] ,
+        [ sh:path ex:jobTitle ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ] ,
+        [ sh:path ex:level ; sh:in ( "Junior" "Mid" "Senior" "Staff" "Principal" "Manager" "Director" "Executive" ) ;
+          sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ] ,
+        [ sh:path ex:hireDate ; sh:datatype xsd:date ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 4 ] ,
+        [ sh:path org:memberOf ; sh:class ex:Department ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 5 ] ,
+        [ sh:path org:basedAt ; sh:class ex:Office ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 6 ] ,
+        [ sh:path org:reportsTo ; sh:class ex:Employee ; sh:maxCount 1 ; sh:order 7 ;
+          sh:description "Everyone except the CEO has exactly one manager." ] ,
+        [ sh:path org:headOf ; sh:class ex:Department ; sh:maxCount 1 ; sh:order 8 ] ,
+        [ sh:path ex:hasSkill ; sh:class ex:Skill ; sh:minCount 1 ; sh:order 9 ] ,
+        [ sh:path ex:expertIn ; sh:class ex:Skill ; sh:order 10 ] ,
+        [ sh:path ex:worksOn ; sh:class ex:Project ; sh:order 11 ] ,
+        [ sh:path ex:leads ; sh:class ex:Project ; sh:order 12 ] .
+
+ex:DepartmentShape a sh:NodeShape ;
+    sh:targetClass ex:Department ;
+    sh:property
+        [ sh:path rdfs:label ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ] .
+
+ex:OfficeShape a sh:NodeShape ;
+    sh:targetClass ex:Office ;
+    sh:property
+        [ sh:path rdfs:label ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ] ,
+        [ sh:path ex:city ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ] ,
+        [ sh:path ex:country ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ] .
+
+ex:ProjectShape a sh:NodeShape ;
+    sh:targetClass ex:Project ;
+    sh:property
+        [ sh:path rdfs:label ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ] ,
+        [ sh:path ex:summary ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ] ,
+        [ sh:path ex:status ; sh:in ( "Planned" "Active" "Completed" ) ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ] ,
+        [ sh:path ex:startDate ; sh:datatype xsd:date ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 4 ] ,
+        [ sh:path ex:endDate ; sh:datatype xsd:date ; sh:maxCount 1 ; sh:order 5 ] ,
+        [ sh:path ex:budget ; sh:datatype xsd:integer ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 6 ] ,
+        [ sh:path ex:ownedBy ; sh:class ex:Department ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 7 ] ,
+        [ sh:path ex:requiresSkill ; sh:class ex:Skill ; sh:minCount 1 ; sh:order 8 ] .
+
+ex:SkillShape a sh:NodeShape ;
+    sh:targetClass ex:Skill ;
+    sh:property
+        [ sh:path rdfs:label ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ] ,
+        [ sh:path ex:inCategory ; sh:class ex:SkillCategory ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ] .
+
+ex:SkillCategoryShape a sh:NodeShape ;
+    sh:targetClass ex:SkillCategory ;
+    sh:property
+        [ sh:path rdfs:label ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ] .
