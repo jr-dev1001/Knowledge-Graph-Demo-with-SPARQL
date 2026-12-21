@@ -1,210 +1,152 @@
-#  Knowledge Graph Demo with SPARQL and Triple Store
+# Quillmoor: a knowledge graph you can explore and query
 
-This project is an **interactive demo application** for building, exploring, and modifying a **Knowledge Graph (KG)** using:
+A Streamlit app for exploring a **knowledge graph** of a fictional software company, Quillmoor, which has 117 people, 18 projects, 44 skills, 9 departments and 5 offices. You can follow the links between them, ask questions in **SPARQL** (or in plain English), and change the data safely.
 
-* **[rdflib](https://rdflib.readthedocs.io/)** — in-memory RDF graph and SPARQL execution.
-* **[Faker](https://faker.readthedocs.io/)** — generate dummy people and company data.
-* **[Streamlit](https://streamlit.io/)** — interactive web interface.
-* **[PyVis](https://pyvis.readthedocs.io/)** — graph visualization.
-* **[OpenAI API](https://platform.openai.com/)** — optional natural language to SPARQL conversion(you can use any model at your convinence).
+The **Learn** page explains how it all works, step by step, using the project's own files: how the ontology was designed, how the knowledge graph is built from RDF triples, how SPARQL queries it, and how a language model writes SPARQL once it is given the graph's schema.
 
-![Streamlit app](image-1.png)
+The data is static: it was generated once from a fixed seed and is stored in this repository as Turtle, so every visitor sees the same company. No live data and no external services are needed. Plain-English queries are optional and need an OpenAI API key, which each user brings.
 
-You can:
+![Overview](docs/overview.png)
 
-* Generate a random RDF Knowledge Graph with fake data (people, companies, relationships).  
-* Execute **SPARQL SELECT, INSERT, DELETE, and UPDATE queries**.  
-* See query results automatically in a table after every query.  
-* Visualize the graph interactively in the browser.  
-* Ask questions in natural language and convert them into SPARQL queries.
+## What's inside
 
-This demonstrates building RDF and interacting with graph databases with SPARQL and converting natural language to querying.
+| Page | What it shows |
+|---|---|
+| **Overview** | One fact from the graph, set large, and the size of the company. Four questions that only a graph answers well, each answered live: skill gaps on projects and who could fill them, skills held by three people or fewer, how many people roll up to each leader, and which departments share projects. Each has *Open in editor* to see the SPARQL behind it. |
+| **Explore** | Pick any person, project, skill, department or office. The left side lists everything it links to, and each link is a button you can follow. The right side draws its neighbourhood, one or two links out. *The whole company* shows everyone at once. The focused item is kept in the URL, so you can share a link to it. |
+| **Query** | A SPARQL editor with 17 examples grouped by what they teach. Read queries run as you type. Updates run when you click **Run update**, and anything that removes data asks you to confirm first. *Restore original data* undoes your changes. |
+| **Schema** | A diagram of the classes and links, the prefixes, the source files to download, and a table of properties for each class, generated from the SHACL shapes. |
+| **Learn** | A four-chapter walkthrough of how the project is built (see below). |
 
----
+Each kind of thing has its own shape and colour everywhere in the app: people ● blue, projects ◆ orange, skills ▲ green, departments ⬢ light grey and offices ■ grey. The colours were checked for colour-blind separation, and the shapes repeat the information, so colour is never the only clue.
 
-## Features
+| Explore | Query |
+|---|---|
+| ![Explore](docs/explore.png) | ![Query](docs/query.png) |
 
-* Build an in-memory RDF Knowledge Graph with dummy data.
-* Predefined namespaces (`ex`, `foaf`, `rdfs`, `rdf`) are auto-injected into queries.
-* Run **SPARQL SELECT / CONSTRUCT / INSERT / DELETE / UPDATE** queries.
-* Automatic table display after each query execution.
-* Confirmation step for destructive queries (DELETE/UPDATE).
-* NL → SPARQL conversion using OpenAI GPT models.
-* Interactive graph visualization of people and companies with PyVis.
-* Sidebar controls to rebuild the graph with configurable size.
+| Confirming an update that removes data | Schema |
+|---|---|
+| ![Confirm](docs/confirm-delete.png) | ![Schema](docs/schema.png) |
 
----
-![knowledge graph demo](image.png)
+## The Learn page
 
-## Project Structure
+The Learn page teaches the whole pipeline in four chapters. Each chapter pairs a short explanation with a live example taken from the project's real files, so the page always matches the code.
 
+1. **Design the ontology.** Start from the questions the graph must answer, reuse FOAF and the W3C Organization ontology, then define classes and properties. The definitions are quoted from `data/ontology.ttl`. The chapter then adds rules with SHACL, and you can check a new employee record against the shapes and read the problems in plain English.
+2. **Build the graph with RDF.** It covers triples, IRIs and typed literals, how Turtle writes them, and the loop in `scripts/generate_data.py` that writes each person. You can pick any thing in the graph to see it as Turtle, as triples and as a diagram.
+3. **Ask with SPARQL.** Queries are triple patterns. A chart shows a query narrowing down as each pattern is added (117 → 23 → 2 people). The chapter also covers property paths (`org:reportsTo+`) and the different query forms.
+4. **Let an LLM write SPARQL.** It shows why grounding matters, by running a plausible but ungrounded query next to a grounded one on the live graph. Then it follows one question through each step:
+   * the schema text built from the shapes, the ontology and the data
+   * the exact prompt, with a token and cost estimate
+   * the model's reply
+   * extraction of the query from the reply
+   * checks, including a list of any term that doesn't exist in the graph
+   * the results
+
+   Example questions come with example replies, clearly labelled, so the chapter works without an API key. With a key, *Send* gets the model's own reply.
+
+![Learn](docs/learn.png)
+
+## The data
+
+| File | Contents |
+|---|---|
+| `data/company.ttl` | The graph: 2,077 triples. |
+| `data/ontology.ttl` | Classes and properties with labels and comments. It reuses [FOAF](http://xmlns.com/foaf/0.1/) for people and the W3C [Organization ontology](https://www.w3.org/TR/vocab-org/) for `org:memberOf`, `org:headOf`, `org:reportsTo` and `org:basedAt`. |
+| `data/shapes.ttl` | SHACL shapes: what each class must have. The tests check the data against them. |
+
+The ontology's classes are `ex:Employee` (a `foaf:Person`), `ex:Project`, `ex:Skill`, `ex:SkillCategory`, `ex:Department` (an `org:OrganizationalUnit`) and `ex:Office` (an `org:Site`). People have a title, level and hire date. They report to a manager, belong to a department, work from an office, have skills (`ex:hasSkill`, with `ex:expertIn` for experts) and work on projects (`ex:worksOn`, with `ex:leads` for the lead). Projects have a status, dates, a budget, an owning department and required skills.
+
+IRIs are readable, for example `ex:alf_eckbauer`, `ex:proj_atlas`, `ex:skill_rust`, `ex:dept_engineering` and `ex:office_lisbon`.
+
+The data was generated to contain real findings: three projects lack a skill they need, a few skills are held by only two or three people, and reporting lines run up to four levels deep. To regenerate it, for example after changing the generator:
+
+```bash
+pip install -r requirements-dev.txt
+python scripts/generate_data.py           # writes data/company.ttl
+python scripts/generate_data.py --check   # fails if the file is out of date
 ```
 
-KG/
-├─ src/
-│  ├─ app.py             # Main Streamlit application
-│  ├─ data_builder.py    # Builds the dummy RDF graph with Faker
-│  ├─ sparql_service.py  # Executes SPARQL queries (handles SELECT/UPDATE/INSERT/DELETE)
-│  ├─ visualizer.py      # Graph visualization using PyVis
-│  └─ nl2sparql.py       # Converts natural language questions into SPARQL
-├─ requirements.txt       # Python dependencies
-└─ README.md              # This documentation
+## Run it
 
-````
-
-### File Explanations
-
-* **`app.py`**
-
-  * Entry point of the app.
-  * UI with:
-    * Natural language input → converts to SPARQL.
-    * SPARQL editor with query execution.
-    * Automatic display of result tables after queries.
-    * Confirmation prompt for DELETE/UPDATE.
-    * Graph visualization button.
-  * Handles query type detection and ensures proper execution (query vs update).
-
-* **`data_builder.py`**
-
-  * Generates a Knowledge Graph with `Person` and `Company` nodes.
-  * Adds relationships:
-    * `foaf:knows` between people.
-    * `ex:worksAt` linking people to companies.
-  * Only executed on initial load or manual rebuild — prevents overwriting updates.
-
-* **`sparql_service.py`**
-
-  * Executes SPARQL queries against the graph.
-  * Handles:
-    * **Read queries** (SELECT, CONSTRUCT, ASK) via `graph.query()`.
-    * **Modification queries** (INSERT, DELETE, UPDATE) via `graph.update()`.
-  * Returns query results in a JSON-like format for easy display.
-
-* **`visualizer.py`**
-
-  * Converts RDF graph to a PyVis network.
-  * Handles URIs, literals, and edges with labels.
-  * Renders interactive graph in Streamlit.
-
-* **`nl2sparql.py`**
-
-  * Converts natural language questions into valid SPARQL.
-  * Removes markdown or prefix lines (prefixes are automatically added).
-  * Supports INSERT, DELETE, UPDATE, and SELECT queries.
-
-* **`requirements.txt`**
-
-  * Lists all required Python libraries (Streamlit, rdflib, pyvis, Faker, openai, python-dotenv, etc.)
-
----
-
-## Installation & Run
-
-### 1. Clone the repository
+Requires **Python 3.10+**.
 
 ```bash
-git clone <your-repo-url>
-cd repo-name
-````
-
-### 2. Create virtual environment
-
-```bash
-python -m venv .venv
-# Activate:
-# Linux/Mac
-source .venv/bin/activate
-# Windows
-.venv\Scripts\activate
-```
-
-### 3. Install dependencies
-
-```bash
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-```
-
-### 4. Set your OpenAI API key (optional for NL → SPARQL)
-
-Create a `.env` file in the root folder:
-
-```
-OPENAI_API_KEY=your_openai_api_key_here
-```
-
-### 5. Run the app
-
-```bash
 streamlit run src/app.py
 ```
 
----
+Streamlit prints the URL, usually http://localhost:8501.
 
-## How to Use
+> On Debian/Ubuntu, if creating the venv fails with *"ensurepip is not available"*, run `sudo apt install python3-venv` (or `python3.10-venv`) and try again.
 
-1. Open the app in your browser (Streamlit shows a local URL, usually `http://localhost:8501`).
-2. **Sidebar**:
+### Plain-English questions (optional)
 
-   * Choose the number of people and companies.
-   * Rebuild the graph to refresh the dataset.
-3. **Natural Language Input** (optional):
+Only **Write the query** on the Query page needs an OpenAI API key. Everything else works without one.
 
-   * Ask questions like `Show all people older than 30`.
-   * Click **Convert to SPARQL** → the generated SPARQL appears in the editor.
-4. **SPARQL Editor**:
+* **Normal use:** each user pastes their own key under **API key** on the Query page. It is kept only in that browser session, and it is never saved, logged or shown.
+* **Local development:** copy `.env.example` to `.env` and fill in `OPENAI_API_KEY`. The app uses it when no key is typed in. `.env` is git-ignored; never commit it, and never deploy with it.
+* `OPENAI_MODEL` selects another chat model (the default is `gpt-4o-mini`).
+* The same key box is on the Learn page, where **Send** runs a single question through the pipeline.
 
-   * Modify or enter queries manually (SELECT / INSERT / DELETE / UPDATE).
-   * Destructive queries (DELETE/UPDATE) require confirmation.
-   * SELECT queries are executed automatically.
-5. **Graph Visualization**:
+The prompt includes the schema and the names of the projects, skills, departments and offices, so the model uses the real vocabulary. A question with `gpt-4o-mini` costs about **$0.00025**: about 1,300 input tokens plus a short answer. Length caps (300 characters in, 400 tokens out) keep the worst case under $0.0005. A written query goes into the editor for you to read. If it would change the data, it waits for you to run it.
 
-   * Click **Visualize Graph** to view nodes and relationships interactively.
+### Tests
 
----
-
-## Examples
-
-**Add a new person:**
-
-```sparql
-INSERT DATA {
-  ex:Person7 a foaf:Person ;
-             foaf:name "Mugen" ;
-             ex:age 23 ;
-             ex:worksAt ex:Company1 .
-}
+```bash
+pip install -r requirements-dev.txt
+pytest
 ```
 
-**Delete a person:**
+The 85 tests cover these areas:
 
-```sparql
-DELETE {
-  ex:Person6 ?p ?o .
-} WHERE {
-  ex:Person6 ?p ?o .
-}
+* The SPARQL guard rails.
+* The data, checked against its SHACL shapes and against a fresh run of the generator.
+* The diagrams.
+* Every page, driven headlessly: following links, running every example, confirming and cancelling deletions, and restoring data.
+* The Learn page: every chapter, the record check, and the LLM pipeline with a fake model in place of OpenAI.
+
+The tests never call the OpenAI API. They use a fake client and ignore any key in `.env`.
+
+## Safety
+
+* Queries are classified by rdflib's SPARQL parser, so `PREFIX` lines, comments, `ASK` and `DESCRIBE` all work.
+* `LOAD`, `SERVICE`, `FROM`, `USING`, `CLEAR`, `DROP`, `CREATE`, `ADD`, `MOVE` and `COPY` are rejected, because they could read local files or URLs or wipe the graph.
+* Updates that remove data (`DELETE DATA`, `DELETE WHERE`, `DELETE … INSERT … WHERE`) need a second click to confirm. Editing the query cancels a pending confirmation.
+* Each browser session gets its own copy of the graph, so one visitor's changes never affect another.
+* Diagrams are self-contained, with vis-network inlined, and they work offline. Names are escaped, so an inserted name like `</script>` stays text.
+
+## Project structure
+
+```
+├─ data/                   company.ttl, ontology.ttl, shapes.ttl
+├─ scripts/generate_data.py  deterministic generator for company.ttl (Faker, fixed seed)
+├─ src/
+│  ├─ app.py               entry point: page setup and top navigation
+│  ├─ views/               overview.py, explore.py, query.py, schema_page.py, learn.py
+│  ├─ kg.py                loads the graph; kinds of thing, with their shapes and colours
+│  ├─ schema.py            reads the SHACL shapes for the Schema page and the prompt
+│  ├─ sparql_service.py    parses, classifies, guards and runs SPARQL
+│  ├─ nl2sparql.py         plain English to SPARQL (OpenAI, bring your own key)
+│  ├─ visualizer.py        network diagrams (vis-network)
+│  ├─ examples.py          showcase questions and the example library
+│  ├─ teach.py             Learn page helpers: file excerpts, record checks, example replies
+│  ├─ apikey.py            the shared bring-your-own-key box
+│  ├─ charts.py            ranked bar charts
+│  ├─ state.py             per-session graph and cached results
+│  ├─ ui.py, styles.css    shared HTML pieces and styles
+│  ├─ assets/              vis-network.min.js
+│  └─ static/              IBM Plex fonts, logo
+├─ .streamlit/config.toml  theme (colours, fonts) and static file serving
+├─ tests/
+└─ docs/                   screenshots
 ```
 
-**Select all people:**
+## Credits
 
-```sparql
-SELECT ?person ?name ?age ?company WHERE {
-  ?person a foaf:Person .
-  ?person foaf:name ?name .
-  OPTIONAL { ?person ex:age ?age . }
-  OPTIONAL { ?person ex:worksAt ?company . }
-} LIMIT 20
-```
-
----
-
-## Notes
-
-* Graph updates are **persistent in memory** until you rebuild the graph.
-* Destructive queries show **confirmation buttons**.
-* NL → SPARQL conversion requires an **OpenAI API key**.
-* Data table is refreshed **after every query** automatically.
-
----
-
+* [rdflib](https://rdflib.readthedocs.io/) (BSD) for the graph and SPARQL. [pySHACL](https://github.com/RDFLib/pySHACL) (Apache 2.0) for validation. [Streamlit](https://streamlit.io/) (Apache 2.0) for the interface. [Altair](https://altair-viz.github.io/) (BSD) for the charts.
+* [vis-network](https://visjs.github.io/vis-network/) 9.1.2, dual licensed under Apache 2.0 and MIT, is included in `src/assets/` with its licence header.
+* [IBM Plex](https://github.com/IBM/plex) fonts, under the SIL Open Font License; see `src/static/fonts/OFL.txt`.
+* Names were generated with [Faker](https://faker.readthedocs.io/). Quillmoor and everyone in it are fictional.

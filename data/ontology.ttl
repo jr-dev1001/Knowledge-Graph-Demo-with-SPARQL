@@ -1,0 +1,155 @@
+@prefix ex:   <http://example.org/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix org:  <http://www.w3.org/ns/org#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Vocabulary for Quillmoor, a fictional software company.
+# Standard vocabularies are reused where they fit (FOAF for people, the W3C
+# Organization Ontology for teams, reporting lines and offices); the ex:
+# namespace adds what they don't cover: skills and projects.
+
+<http://example.org/ontology>
+    a owl:Ontology ;
+    rdfs:label "Quillmoor company ontology" ;
+    rdfs:comment "People, departments, offices, projects and skills of a fictional software company." ;
+    owl:versionInfo "2.0" .
+
+# ------------------------------------------------------------------ classes
+
+ex:Employee a owl:Class ;
+    rdfs:subClassOf foaf:Person ;
+    rdfs:label "Employee" ;
+    rdfs:comment "A person who works at Quillmoor." .
+
+ex:Department a owl:Class ;
+    rdfs:subClassOf org:OrganizationalUnit ;
+    rdfs:label "Department" ;
+    rdfs:comment "A part of the company with a head, such as Engineering or Sales." .
+
+ex:Office a owl:Class ;
+    rdfs:subClassOf org:Site ;
+    rdfs:label "Office" ;
+    rdfs:comment "A place where employees are based." .
+
+ex:Project a owl:Class ;
+    rdfs:label "Project" ;
+    rdfs:comment "A piece of work with a lead, a team, required skills, a budget and a status." .
+
+ex:Skill a owl:Class ;
+    rdfs:label "Skill" ;
+    rdfs:comment "Something a person can do and a project can need." .
+
+ex:SkillCategory a owl:Class ;
+    rdfs:label "Skill category" ;
+    rdfs:comment "A group of related skills, such as Data & AI." .
+
+# ------------------------------------------------- reused properties (how we use them)
+
+foaf:name rdfs:label "name" .
+rdfs:label rdfs:label "label" .
+org:memberOf rdfs:label "member of" ;
+    rdfs:comment "The department an employee belongs to." .
+org:headOf rdfs:label "head of" ;
+    rdfs:comment "The department an employee leads." .
+org:reportsTo rdfs:label "reports to" ;
+    rdfs:comment "An employee's direct manager. Follow it with org:reportsTo+ for the whole chain." .
+org:basedAt rdfs:label "based at" ;
+    rdfs:comment "The office an employee works from." .
+
+# --------------------------------------------------------------- own properties
+
+ex:jobTitle a owl:DatatypeProperty ;
+    rdfs:label "job title" ;
+    rdfs:domain ex:Employee ;
+    rdfs:range xsd:string .
+
+ex:level a owl:DatatypeProperty ;
+    rdfs:label "level" ;
+    rdfs:comment "Junior, Mid, Senior, Staff, Principal, Manager, Director or Executive." ;
+    rdfs:domain ex:Employee ;
+    rdfs:range xsd:string .
+
+ex:hireDate a owl:DatatypeProperty ;
+    rdfs:label "hire date" ;
+    rdfs:domain ex:Employee ;
+    rdfs:range xsd:date .
+
+ex:hasSkill a owl:ObjectProperty ;
+    rdfs:label "has skill" ;
+    rdfs:domain ex:Employee ;
+    rdfs:range ex:Skill .
+
+ex:expertIn a owl:ObjectProperty ;
+    rdfs:subPropertyOf ex:hasSkill ;
+    rdfs:label "expert in" ;
+    rdfs:comment "A skill the employee is an expert in. Every expertIn skill is also stated with hasSkill." ;
+    rdfs:domain ex:Employee ;
+    rdfs:range ex:Skill .
+
+ex:worksOn a owl:ObjectProperty ;
+    rdfs:label "works on" ;
+    rdfs:domain ex:Employee ;
+    rdfs:range ex:Project .
+
+ex:leads a owl:ObjectProperty ;
+    rdfs:subPropertyOf ex:worksOn ;
+    rdfs:label "leads" ;
+    rdfs:comment "The project's lead. Leads are also stated with worksOn." ;
+    rdfs:domain ex:Employee ;
+    rdfs:range ex:Project .
+
+ex:ownedBy a owl:ObjectProperty ;
+    rdfs:label "owned by" ;
+    rdfs:domain ex:Project ;
+    rdfs:range ex:Department .
+
+ex:requiresSkill a owl:ObjectProperty ;
+    rdfs:label "requires skill" ;
+    rdfs:domain ex:Project ;
+    rdfs:range ex:Skill .
+
+ex:status a owl:DatatypeProperty ;
+    rdfs:label "status" ;
+    rdfs:comment "Planned, Active or Completed." ;
+    rdfs:domain ex:Project ;
+    rdfs:range xsd:string .
+
+ex:startDate a owl:DatatypeProperty ;
+    rdfs:label "start date" ;
+    rdfs:domain ex:Project ;
+    rdfs:range xsd:date .
+
+ex:endDate a owl:DatatypeProperty ;
+    rdfs:label "end date" ;
+    rdfs:comment "Only completed projects have one." ;
+    rdfs:domain ex:Project ;
+    rdfs:range xsd:date .
+
+ex:budget a owl:DatatypeProperty ;
+    rdfs:label "budget" ;
+    rdfs:comment "Approved budget in US dollars." ;
+    rdfs:domain ex:Project ;
+    rdfs:range xsd:integer .
+
+ex:summary a owl:DatatypeProperty ;
+    rdfs:label "summary" ;
+    rdfs:domain ex:Project ;
+    rdfs:range xsd:string .
+
+ex:inCategory a owl:ObjectProperty ;
+    rdfs:label "in category" ;
+    rdfs:domain ex:Skill ;
+    rdfs:range ex:SkillCategory .
+
+ex:city a owl:DatatypeProperty ;
+    rdfs:label "city" ;
+    rdfs:domain ex:Office ;
+    rdfs:range xsd:string .
+
+ex:country a owl:DatatypeProperty ;
+    rdfs:label "country" ;
+    rdfs:domain ex:Office ;
+    rdfs:range xsd:string .

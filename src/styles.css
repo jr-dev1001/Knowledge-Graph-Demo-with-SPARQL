@@ -1,0 +1,300 @@
+/* Quillmoor knowledge graph: app styles on top of the theme in .streamlit/config.toml.
+   One idea runs through everything: each kind of thing has a shape and a colour, and the
+   same shape appears in text, buttons and the graph canvas. Colour is never decoration. */
+
+:root {
+  --kg-ink: #0f1729;
+  --kg-panel: #16213a;
+  --kg-line: #273450;
+  --kg-text: #e6ebf3;
+  --kg-muted: #97a3b8;
+  --kg-accent: #9db2ff;
+  --kg-employee: #338ced;
+  --kg-project: #e76624;
+  --kg-skill: #00a888;
+  --kg-department: #c7d0de;
+  --kg-office: #8e9bb2;
+  --kg-category: #6f7d96;
+  --kg-display: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
+}
+
+/* Periwinkle is light, so text on it is ink, not white. */
+[data-testid="stBaseButton-primary"]:not(:disabled),
+[data-testid="stBaseButton-primary"]:not(:disabled) p { color: var(--kg-ink); font-weight: 500; }
+
+[data-testid="stMainBlockContainer"] {
+  max-width: 1280px;
+  padding-top: 4.75rem;
+  padding-bottom: 5rem;
+}
+
+/* ------------------------------------------------------------ shape language */
+
+.kg-glyph {
+  display: inline-block;
+  flex: none;
+  width: .62em;
+  height: .62em;
+}
+.kg-g-employee   { background: var(--kg-employee); border-radius: 50%; }
+.kg-g-project    { background: var(--kg-project); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.kg-g-skill      { background: var(--kg-skill); clip-path: polygon(50% 6%, 100% 94%, 0 94%); }
+.kg-g-department { background: var(--kg-department);
+                   clip-path: polygon(25% 7%, 75% 7%, 100% 50%, 75% 93%, 25% 93%, 0 50%); }
+.kg-g-office     { background: var(--kg-office); border-radius: 1px; transform: scale(.86); }
+.kg-g-category   { background: var(--kg-category); border-radius: 50%; transform: scale(.7); }
+
+/* Buttons that jump to another thing in the graph carry that thing's shape. */
+[class*="st-key-go-"] button p::before {
+  content: "";
+  display: inline-block;
+  width: .6em;
+  height: .6em;
+  margin-right: .5em;
+  vertical-align: .02em;
+}
+[class*="st-key-go-employee-"] button p::before   { background: var(--kg-employee); border-radius: 50%; }
+[class*="st-key-go-project-"] button p::before    { background: var(--kg-project);
+                                                    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+[class*="st-key-go-skill-"] button p::before      { background: var(--kg-skill);
+                                                    clip-path: polygon(50% 6%, 100% 94%, 0 94%); }
+[class*="st-key-go-department-"] button p::before { background: var(--kg-department);
+                                                    clip-path: polygon(25% 7%, 75% 7%, 100% 50%, 75% 93%, 25% 93%, 0 50%); }
+[class*="st-key-go-office-"] button p::before     { background: var(--kg-office); border-radius: 1px; }
+[class*="st-key-go-category-"] button p::before   { background: var(--kg-category); border-radius: 50%; }
+[class*="st-key-go-"] button { min-height: 1.9rem; padding: 0 .55rem 0 .15rem; }
+[class*="st-key-go-"] button p { color: var(--kg-text); }
+[class*="st-key-go-"] button:hover p { color: var(--kg-accent); }
+
+/* ------------------------------------------------------------ hero: one fact, set large */
+
+.kg-hero { padding: 2.2rem 0 .4rem; }
+.kg-triple {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .3em .55em;
+  margin: 0;
+  padding: 0;
+  font-family: var(--kg-display);
+  font-weight: 600;
+  font-size: clamp(2.1rem, 5vw, 4rem);
+  line-height: 1.06;
+  letter-spacing: -.012em;
+  color: var(--kg-text);
+}
+.kg-node { display: inline-flex; align-items: center; gap: .3em; white-space: nowrap; }
+.kg-triple .kg-glyph { width: .46em; height: .46em; }
+.kg-edge {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 4.2em;
+  font: 500 clamp(.85rem, 1.3vw, 1.05rem)/1 "IBM Plex Sans", system-ui, sans-serif;
+  letter-spacing: .01em;
+  text-align: center;
+  color: var(--kg-muted);
+}
+.kg-edge i { font-style: normal; padding: 0 .4em; }
+.kg-edge b {
+  position: relative;
+  display: block;
+  height: 2px;
+  margin: .5em .5em 0 0;
+  background: var(--kg-muted);
+}
+.kg-edge b::after {
+  content: "";
+  position: absolute;
+  right: -9px;
+  top: -5px;
+  border-left: 10px solid var(--kg-muted);
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+}
+.kg-lede {
+  max-width: 64ch;
+  margin: 1.6rem 0 0;
+  font-size: 1.12rem;
+  line-height: 1.6;
+  color: var(--kg-muted);
+}
+.kg-lede strong { color: var(--kg-text); font-weight: 500; }
+
+/* The census doubles as the legend for every diagram in the app. */
+.kg-census {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.75rem;
+  margin: .5rem 0 0;
+  padding: 1.4rem 0 0;
+  border-top: 1px solid var(--kg-line);
+}
+.kg-census div { display: flex; align-items: center; gap: .55rem; }
+.kg-census .kg-glyph { width: .8rem; height: .8rem; }
+.kg-census b { font: 600 1.85rem/1 var(--kg-display); color: var(--kg-text); font-variant-numeric: tabular-nums; }
+.kg-census span:last-child { color: var(--kg-muted); }
+
+/* ------------------------------------------------------------ page headers and sections */
+
+.kg-page { margin: .4rem 0 1.2rem; }
+.kg-page h1 {
+  margin: 0;
+  padding: 0;
+  font: 600 2.4rem/1.1 var(--kg-display);
+  letter-spacing: -.01em;
+  color: var(--kg-text);
+}
+.kg-page p { max-width: 70ch; margin: .6rem 0 0; font-size: 1.04rem; line-height: 1.55; color: var(--kg-muted); }
+
+.kg-section { margin: 3.2rem 0 1rem; }
+.kg-section h2 { margin: 0; padding: 0; font: 600 1.6rem/1.2 var(--kg-display); color: var(--kg-text); }
+.kg-section p { max-width: 70ch; margin: .45rem 0 0; color: var(--kg-muted); line-height: 1.55; }
+
+.kg-question { margin: 0 0 .2rem; font: 600 1.18rem/1.3 var(--kg-display); color: var(--kg-text); }
+.kg-why { margin: 0 0 .7rem; color: var(--kg-muted); font-size: .93rem; line-height: 1.5; }
+.kg-why code { font-size: .85em; }
+
+/* ------------------------------------------------------------ Explore: the focused thing */
+
+.kg-entity { padding: .2rem 0 .4rem; }
+.kg-entity-kind { display: flex; align-items: center; gap: .45rem; color: var(--kg-muted); font-size: .92rem; }
+.kg-entity h2 {
+  margin: .35rem 0 0;
+  padding: 0;
+  font: 600 2rem/1.1 var(--kg-display);
+  color: var(--kg-text);
+}
+.kg-entity p { margin: .55rem 0 0; line-height: 1.55; color: var(--kg-muted); }
+.kg-entity p strong { color: var(--kg-text); font-weight: 500; }
+.kg-rel { margin: 0 0 .1rem; font-size: .86rem; color: var(--kg-muted); }
+.kg-more { margin: .1rem 0 0 .2rem; font-size: .85rem; color: var(--kg-muted); }
+
+.kg-legend { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin: .2rem 0 .7rem; color: var(--kg-muted);
+             font-size: .9rem; }
+.kg-legend span { display: inline-flex; align-items: center; gap: .45rem; }
+
+.st-key-canvas iframe { border-radius: 14px; border: 1px solid var(--kg-line); }
+
+/* ------------------------------------------------------------ Query */
+
+.st-key-editor textarea {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: .9rem;
+  line-height: 1.6;
+  tab-size: 2;
+}
+.kg-examples-group { margin: 1rem 0 .1rem; font-size: .86rem; color: var(--kg-muted); }
+.kg-examples-group:first-child { margin-top: .2rem; }
+.st-key-examples button { justify-content: flex-start; min-height: 1.75rem; padding: 0 .3rem; }
+.st-key-examples button > div,
+.st-key-examples button [data-testid="stMarkdownContainer"] { justify-content: flex-start; text-align: left; width: 100%; }
+.st-key-examples button p { color: var(--kg-text); text-align: left; }
+.st-key-examples button:hover p { color: var(--kg-accent); }
+.kg-status { margin: .3rem 0 .5rem; color: var(--kg-muted); font-size: .93rem; }
+.kg-status strong { color: var(--kg-text); font-weight: 500; }
+.kg-answer { display: inline-flex; align-items: baseline; gap: .7rem; margin: .4rem 0 .6rem;
+             font: 600 2.2rem/1 var(--kg-display); color: var(--kg-text); }
+.kg-answer small { font: 400 1rem/1 "IBM Plex Sans", sans-serif; color: var(--kg-muted); }
+
+/* ------------------------------------------------------------ Schema */
+
+.kg-class { margin: 2.4rem 0 0; }
+.kg-class-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1rem; }
+.kg-class-head h3 { display: inline-flex; align-items: center; gap: .5rem; margin: 0; padding: 0;
+                    font: 600 1.4rem/1.2 var(--kg-display); color: var(--kg-text); }
+.kg-class-head code, .kg-props code { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .86em; }
+.kg-class-head span { color: var(--kg-muted); }
+.kg-class > p { max-width: 70ch; margin: .35rem 0 .8rem; color: var(--kg-muted); }
+.kg-props { width: 100%; border-collapse: collapse; font-size: .93rem; table-layout: fixed; }
+.kg-props th:nth-child(1) { width: 21%; }
+.kg-props th:nth-child(2) { width: 39%; }
+.kg-props th:nth-child(3) { width: 26%; }
+.kg-props th:nth-child(4) { width: 14%; }
+.kg-props th { text-align: left; font-weight: 500; color: var(--kg-muted); padding: .45rem .8rem .45rem 0;
+               border-bottom: 1px solid var(--kg-line); }
+.kg-props td { padding: .55rem .8rem .55rem 0; border-bottom: 1px solid rgba(39, 52, 80, .6);
+               vertical-align: top; color: var(--kg-text); line-height: 1.45; }
+.kg-props td:first-child { white-space: nowrap; }
+.kg-props td small { display: block; color: var(--kg-muted); }
+.kg-props .kg-glyph { margin-right: .4em; }
+
+.kg-footer { margin-top: 4rem; padding-top: 1.2rem; border-top: 1px solid var(--kg-line);
+             color: var(--kg-muted); font-size: .88rem; line-height: 1.6; max-width: 80ch; }
+
+/* ------------------------------------------------------------ Learn */
+
+/* The chapter stepper: four equal steps across the page. */
+.st-key-chapter [data-testid="stButtonGroup"] > div { width: 100%; }
+.st-key-chapter button { flex: 1 1 0; min-height: 3.1rem; justify-content: flex-start; padding: .4rem 1rem; }
+.st-key-chapter button p { font-size: 1rem; text-align: left; }
+
+.kg-chapter { margin: 2.4rem 0 .4rem; }
+.kg-step { color: var(--kg-muted); font-size: .95rem; }
+.kg-chapter h2 { margin: .25rem 0 0; padding: 0; font: 600 2.3rem/1.1 var(--kg-display); color: var(--kg-text); }
+.kg-chapter p { max-width: 68ch; margin: .7rem 0 0; font-size: 1.08rem; line-height: 1.6; color: var(--kg-muted); }
+.kg-chapter p strong { color: var(--kg-text); font-weight: 500; }
+.kg-files { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; margin-top: .9rem;
+            color: var(--kg-muted); font-size: .9rem; }
+
+[class*="st-key-lesson-"] { margin-top: 1.4rem; padding-top: 2rem; border-top: 1px solid var(--kg-line); }
+.kg-lesson h3 { margin: 0; padding: 0; font: 600 1.4rem/1.25 var(--kg-display); color: var(--kg-text); }
+.kg-lesson p { max-width: 60ch; margin: .6rem 0 0; line-height: 1.62; color: var(--kg-muted); }
+.kg-lesson p strong, .kg-lesson p em { color: var(--kg-text); font-weight: 500; }
+
+.kg-lesson code, .kg-chapter code, .kg-checks code, .kg-funnel code, .kg-table code, .kg-steptext code {
+  padding: .08em .35em;
+  border-radius: 4px;
+  background: #16213a;
+  color: #c9d5f5;
+  font: .86em "IBM Plex Mono", ui-monospace, monospace;
+}
+.kg-props.kg-table { table-layout: auto; }
+.kg-props.kg-table th { width: auto; }
+.kg-table td { line-height: 1.6; }
+.kg-table td code { white-space: nowrap; }
+.kg-table td small { color: var(--kg-muted); word-break: break-all; }
+.st-key-learn_record textarea { font: .88rem/1.6 "IBM Plex Mono", ui-monospace, monospace; }
+
+.kg-chain { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; margin: .4rem 0 1rem;
+            font: 600 1.25rem/1.2 var(--kg-display); color: var(--kg-text); }
+.kg-chain .kg-glyph { width: .55em; height: .55em; }
+
+.kg-checks { margin: .3rem 0 0; padding: 0; list-style: none; }
+.kg-checks li { display: flex; align-items: flex-start; gap: .65rem; padding: .38rem 0; line-height: 1.5;
+                color: var(--kg-text); }
+.kg-checks li::before { content: ""; flex: none; width: 1.15rem; height: 1.15rem; margin-top: .16rem;
+                       -webkit-mask: var(--kg-icon) center / contain no-repeat; mask: var(--kg-icon) center / contain no-repeat; }
+.kg-checks li.ok::before { --kg-icon: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8.6' fill='none' stroke='black' stroke-width='1.7'/%3E%3Cpath d='M6 10.2l2.7 2.7L14 7.6' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background: var(--kg-accent); }
+.kg-checks li.bad::before { --kg-icon: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8.6' fill='none' stroke='black' stroke-width='1.7'/%3E%3Cpath d='M7 7l6 6M13 7l-6 6' stroke='black' stroke-width='1.9' stroke-linecap='round'/%3E%3C/svg%3E"); background: #ff8a7a; }
+.kg-checks li.warn::before { --kg-icon: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 2.3l8.3 15H1.7z' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round'/%3E%3Cpath d='M10 8v4.3M10 14.8v.1' stroke='black' stroke-width='1.9' stroke-linecap='round'/%3E%3C/svg%3E"); background: #f2c46d; }
+.kg-checks small { display: block; margin-top: .1rem; color: var(--kg-muted); font-size: .88rem; }
+
+.kg-funnel { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) 2.6rem; align-items: center;
+             gap: .7rem 1rem; margin-top: .6rem; }
+.kg-funnel > span { color: var(--kg-muted); font-size: .86rem; }
+.kg-funnel code { justify-self: start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kg-bar { height: 14px; border-radius: 4px; background: rgba(51, 140, 237, .14); overflow: hidden; }
+.kg-bar span { display: block; height: 100%; border-radius: 4px; background: var(--kg-employee); }
+.kg-funnel b { justify-self: end; font: 600 1.25rem/1 var(--kg-display); font-variant-numeric: tabular-nums;
+               color: var(--kg-text); }
+
+/* The LLM pipeline: numbered steps joined by a line. */
+[class*="st-key-llmstep-"] { margin: 0 0 0 1.05rem; padding: 0 0 1.6rem 1.9rem; border-left: 2px solid var(--kg-line); }
+.st-key-llmstep-6 { border-left-color: transparent; }
+.kg-stephead { display: flex; align-items: center; gap: .8rem; margin-left: -3.05rem; }
+.kg-stepnum { display: grid; flex: none; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+              border: 2px solid var(--kg-accent); background: var(--kg-ink); color: var(--kg-text);
+              font: 600 1rem/1 var(--kg-display); }
+.kg-stephead h4 { margin: 0; padding: 0; font: 600 1.25rem/1.2 var(--kg-display); color: var(--kg-text); }
+.kg-steptext { max-width: 75ch; margin: .45rem 0 .2rem; color: var(--kg-muted); line-height: 1.6; }
+.kg-steptext strong { color: var(--kg-text); font-weight: 500; }
+
+@media (max-width: 640px) {
+  .st-key-chapter [data-testid="stButtonGroup"] > div { flex-wrap: wrap; gap: 4px; }
+  .st-key-chapter button { flex: 1 1 calc(50% - 4px); min-height: 3.4rem; border-radius: 8px !important; }
+  .st-key-chapter button p { white-space: normal; overflow: visible; text-overflow: clip; font-size: .92rem; }
+  .kg-edge { min-width: 3em; }
+  .kg-census { gap: .9rem 1.6rem; }
+  .kg-page h1 { font-size: 2rem; }
+}

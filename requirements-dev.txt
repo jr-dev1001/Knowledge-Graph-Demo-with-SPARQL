@@ -1,0 +1,4 @@
+# For tests and for regenerating data/company.ttl.
+-r requirements.txt
+pytest==9.2.0
+Faker==40.83.0

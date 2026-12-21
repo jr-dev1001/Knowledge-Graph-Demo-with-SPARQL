@@ -1,0 +1,56 @@
+# Streamlit settings for the Quillmoor knowledge graph.
+
+[server]
+enableStaticServing = true      # serves src/static (fonts, logo) at /app/static/
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "dark"
+primaryColor = "#9db2ff"
+backgroundColor = "#0f1729"
+secondaryBackgroundColor = "#18233a"
+textColor = "#e6ebf3"
+linkColor = "#9db2ff"
+borderColor = "#273450"
+dataframeBorderColor = "#223150"
+dataframeHeaderBackgroundColor = "#16213a"
+showWidgetBorder = true
+baseRadius = "8px"
+buttonRadius = "8px"
+font = "IBM Plex Sans"
+headingFont = "IBM Plex Sans Condensed"
+codeFont = "IBM Plex Mono"
+baseFontSize = 15
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+codeBackgroundColor = "#16213a"
+chartCategoricalColors = ["#338ced", "#e76624", "#00a888"]
+
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/fonts/IBMPlexSans-Variable.woff2"
+weight = "100 700"
+
+[[theme.fontFaces]]
+family = "IBM Plex Sans Condensed"
+url = "app/static/fonts/IBMPlexSansCondensed-Medium.woff2"
+weight = 500
+
+[[theme.fontFaces]]
+family = "IBM Plex Sans Condensed"
+url = "app/static/fonts/IBMPlexSansCondensed-SemiBold.woff2"
+weight = 600
+
+[[theme.fontFaces]]
+family = "IBM Plex Mono"
+url = "app/static/fonts/IBMPlexMono-Regular.woff2"
+weight = 400
+
+[[theme.fontFaces]]
+family = "IBM Plex Mono"
+url = "app/static/fonts/IBMPlexMono-Medium.woff2"
+weight = 500

@@ -1,7 +1,8 @@
-streamlit
-rdflib
-Faker
-pyvis
-networkx
-dotenv
-openai
+# What the app needs to run. Exact versions, so the demo behaves the same everywhere.
+streamlit==1.65.0
+rdflib==7.6.0
+pyshacl==0.40.2
+pandas==2.3.3
+altair==6.2.2
+python-dotenv==1.2.4
+openai==3.73.0
