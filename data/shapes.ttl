@@ -5,7 +5,7 @@
 @prefix sh:   <http://www.w3.org/ns/shacl#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 
-# SHACL shapes: what a valid Quillmoor graph looks like.
+# SHACL shapes: what a valid Acme graph looks like.
 # The app also reads these shapes to document the schema and to describe it
 # to the language model, so they are the single source of truth for the data's shape.
 

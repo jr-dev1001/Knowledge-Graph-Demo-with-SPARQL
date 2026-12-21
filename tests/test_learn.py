@@ -28,9 +28,9 @@ def test_excerpts_come_from_the_real_files():
 
 def test_subject_turtle_round_trips():
     g = fresh_graph()
-    text, n = teach.subject_turtle(g, EX.alf_eckbauer)
+    text, n = teach.subject_turtle(g, EX.employee_karla_hamilton)
     parsed = Graph().parse(data=teach.PREFIX_HEADER + text, format="turtle")
-    assert n == len(parsed) == len(list(g.triples((EX.alf_eckbauer, None, None))))
+    assert n == len(parsed) == len(list(g.triples((EX.employee_karla_hamilton, None, None))))
 
 
 def test_terms_used_ignores_strings_and_iris():
@@ -39,7 +39,7 @@ def test_terms_used_ignores_strings_and_iris():
 
 
 @pytest.mark.parametrize("term, status", [
-    ("ex:hasSkill", "ontology"), ("foaf:Person", "ontology"), ("ex:proj_atlas", "data"),
+    ("ex:hasSkill", "ontology"), ("foaf:Person", "ontology"), ("ex:project_atlas", "data"),
     ("rdfs:label", "standard"), ("ex:location", "unknown"),
 ])
 def test_term_status(term, status):
@@ -148,7 +148,7 @@ def test_record_check_in_the_page():
 def test_rdf_and_sparql_chapters_show_live_examples():
     app = learn_page()
     go(app, "rdf")
-    assert "Alf Eckbauer" in html(app) and "reports to" in html(app)
+    assert "Karla Hamilton" in html(app) and "reports to" in html(app)
     app.selectbox(key="learn_thing").set_value("skill_rust").run()
     assert not app.exception
     go(app, "sparql")
@@ -172,7 +172,7 @@ def test_llm_chapter_without_a_key_uses_example_replies_and_never_calls_out():
 def test_update_example_is_checked_but_not_run():
     app = learn_page()
     go(app, "llm")
-    app.pills(key="learn_question_pick").set_value("Move Alf Eckbauer to the Lisbon office").run()
+    app.pills(key="learn_question_pick").set_value("Move Karla Hamilton to the Lisbon office").run()
     assert "Changes the data" in html(app)
     assert any("Not run" in c.value for c in app.caption)
     assert len(app.session_state["graph"]) == 2077

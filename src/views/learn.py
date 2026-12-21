@@ -91,9 +91,9 @@ def term_checks(g, query: str) -> list[tuple[str, str, str]]:
 
 
 def example_person(g):
-    """Alf Eckbauer if he is still in this session's graph, otherwise someone else with a manager."""
-    if g.value(EX.alf_eckbauer, ORG.reportsTo) is not None:
-        return EX.alf_eckbauer
+    """Karla Hamilton if he is still in this session's graph, otherwise someone else with a manager."""
+    if g.value(EX.employee_karla_hamilton, ORG.reportsTo) is not None:
+        return EX.employee_karla_hamilton
     return min((s for s in g.subjects(ORG.reportsTo, None) if kind_of(g, s)), key=str, default=None)
 
 
@@ -182,7 +182,7 @@ def chapter_ontology(g) -> None:
                  f"Each class is declared with {code('a owl:Class')} (<em>a</em> is short for "
                  f"{code('rdf:type')}).",
                  f"{code('rdfs:subClassOf foaf:Person')} says every employee is also a person, so any tool that "
-                 "knows FOAF understands Quillmoor's people.",
+                 "knows FOAF understands Acme's people.",
                  f"{code('rdfs:label')} and {code('rdfs:comment')} are written for humans. In step 4 they are "
                  "also given to the language model, so a clear comment leads to better queries.")
     art.code(teach.ontology_block("ex:Employee", "ex:Department"), language="turtle", wrap_lines=True)
@@ -267,11 +267,11 @@ def chapter_rdf(g) -> None:
                    "linked things.",
                    ["scripts/generate_data.py", "data/company.ttl"])
 
-    alf = example_person(g)
-    if alf is None:
+    employee = example_person(g)
+    if employee is None:
         st.info("This chapter's examples need people in the graph. Restore the original data on the Query page.")
         return next_buttons("rdf")
-    manager, name = g.value(alf, ORG.reportsTo), label(g, alf)
+    manager, name = g.value(employee, ORG.reportsTo), label(g, employee)
     art = lesson("r-triple", "One fact is one triple",
                  "The subject and the predicate are always <strong>IRIs</strong>: web-style names that mean the "
                  "same thing everywhere. The object is either another IRI, which links to another thing, or a "
@@ -280,27 +280,27 @@ def chapter_rdf(g) -> None:
                  f"{code('http://www.w3.org/ns/org#reportsTo')}.")
     with art:
         if manager is not None:
-            st.html(chain(g, [alf, manager], "reports to"))
+            st.html(chain(g, [employee, manager], "reports to"))
             rows = "".join(f"<tr><td>{part}</td><td>{code(qname(g, t))}</td><td><small>{escape(str(t))}</small>"
-                           f"</td></tr>" for part, t in (("Subject", alf), ("Predicate", ORG.reportsTo),
+                           f"</td></tr>" for part, t in (("Subject", employee), ("Predicate", ORG.reportsTo),
                                                          ("Object", manager)))
             st.html(f'<table class="kg-props kg-table"><thead><tr><th>Part</th><th>Short name</th>'
                     f"<th>Full IRI</th></tr></thead><tbody>{rows}</tbody></table>")
-            st.code(f"{qname(g, alf)} org:reportsTo {qname(g, manager)} .", language="turtle", wrap_lines=True)
+            st.code(f"{qname(g, employee)} org:reportsTo {qname(g, manager)} .", language="turtle", wrap_lines=True)
 
-    hired = g.value(alf, EX.hireDate)
+    hired = g.value(employee, EX.hireDate)
     art = lesson("r-literals", "Values are literals with a type",
                  f"A literal can carry a datatype. Typed as {code('xsd:date')}, a hire date can be compared and "
                  "sorted. As plain text it would only be a string of characters.")
     with art:
-        st.code(f'{qname(g, alf)} foaf:name "{label(g, alf)}" .\n'
-                f'{qname(g, alf)} ex:hireDate "{hired}"^^xsd:date .', language="turtle", wrap_lines=True)
+        st.code(f'{qname(g, employee)} foaf:name "{label(g, employee)}" .\n'
+                f'{qname(g, employee)} ex:hireDate "{hired}"^^xsd:date .', language="turtle", wrap_lines=True)
         later, _ = state.run_read(f'SELECT (COUNT(?p) AS ?n) WHERE {{ ?p ex:hireDate ?d '
                                   f'FILTER(?d > "{hired}"^^xsd:date) }}')
         st.caption(f"Because the date is typed, a query can ask who joined after {name}: "
                    f"{later.rows[0]['n']} people.")
 
-    text, count = teach.subject_turtle(g, alf)
+    text, count = teach.subject_turtle(g, employee)
     art = lesson("r-turtle", "Turtle writes many triples at once",
                  f"Turtle is the text format this project stores RDF in. A {code(';')} continues with the same "
                  f"subject, a {code(',')} repeats the same subject and predicate, and a {code('.')} ends the "
@@ -326,7 +326,7 @@ def chapter_rdf(g) -> None:
     with art:
         found = entities(g, kinds=("employee", "project", "skill", "department", "office"))
         lookup = {local_name(iri): (iri, name, kind) for iri, name, kind in found}
-        start = list(lookup).index("proj_atlas") if "proj_atlas" in lookup else 0
+        start = list(lookup).index("project_atlas") if "project_atlas" in lookup else 0
         pick = st.selectbox("Thing", list(lookup), key="learn_thing", index=start,
                             format_func=lambda k: f"{lookup[k][1]} ({lookup[k][2].singular})",
                             persist_state="session")
@@ -417,7 +417,7 @@ def chapter_sparql(g) -> None:
                  f"A {code('+')} repeats a step one or more times: {code('org:reportsTo+')} climbs the whole "
                  "reporting line, however long it is.")
     with art:
-        who = qname(g, person) if person is not None else "ex:alf_eckbauer"
+        who = qname(g, person) if person is not None else "ex:employee_karla_hamilton"
         q = f"SELECT ?manager WHERE {{\n  {who} org:reportsTo+ ?m .\n  ?m foaf:name ?manager .\n}}"
         st.code(q, language="sparql")
         if len(path) > 1:
@@ -568,7 +568,7 @@ def chapter_llm(g) -> None:
         sample = next((s for s in teach.SAMPLES if s.question == picked), None)
         if sample is None:
             question = st.text_input("Your question", key="learn_own_question", max_chars=MAX_QUESTION_CHARS,
-                                     placeholder="Which projects does Hanno Jacob lead?", persist_state="session")
+                                     placeholder="Which projects does Carmen Harris lead?", persist_state="session")
         else:
             question = sample.question
         question = (question or "").strip()

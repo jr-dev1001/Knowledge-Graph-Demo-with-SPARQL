@@ -13,9 +13,9 @@ def graph():
     ("SELECT ?s WHERE { ?s a ex:Employee }", "SELECT"),
     ("PREFIX ex: <http://example.org/>\nSELECT ?s WHERE { ?s a ex:Project }", "SELECT"),
     ("# a comment first\nselect ?s where { ?s a ex:Skill }", "SELECT"),
-    ("ASK { ex:alf_eckbauer a ex:Employee }", "ASK"),
+    ("ASK { ex:employee_karla_hamilton a ex:Employee }", "ASK"),
     ("CONSTRUCT { ?a ex:collaboratesWith ?b } WHERE { ?a ex:worksOn ?p . ?b ex:worksOn ?p }", "CONSTRUCT"),
-    ("DESCRIBE ex:proj_atlas", "DESCRIBE"),
+    ("DESCRIBE ex:project_atlas", "DESCRIBE"),
     ('INSERT DATA { ex:x foaf:name "X" }', "UPDATE"),
 ])
 def test_classifies_by_parsing_not_first_word(query, kind):
@@ -25,8 +25,8 @@ def test_classifies_by_parsing_not_first_word(query, kind):
 @pytest.mark.parametrize("query, destructive", [
     ('INSERT DATA { ex:x foaf:name "X" }', False),
     ('INSERT { ?p ex:level "Senior" } WHERE { ?p ex:level "Mid" }', False),
-    ('DELETE DATA { ex:alf_eckbauer ex:level "Junior" }', True),
-    ("DELETE WHERE { ex:alf_eckbauer ?p ?o }", True),
+    ('DELETE DATA { ex:employee_karla_hamilton ex:level "Junior" }', True),
+    ("DELETE WHERE { ex:employee_karla_hamilton ?p ?o }", True),
     ('DELETE { ?p ex:level ?l } INSERT { ?p ex:level "Mid" } WHERE { ?p ex:level ?l }', True),
 ])
 def test_flags_updates_that_remove_data(query, destructive):
@@ -62,14 +62,14 @@ def test_syntax_errors_are_readable():
 def test_select_returns_short_names_and_numbers(graph):
     result = execute(graph, """SELECT ?p ?budget WHERE { ?p ex:budget ?budget ; rdfs:label "Atlas" }""")
     assert result.columns == ["p", "budget"]
-    assert result.rows == [{"p": "ex:proj_atlas", "budget": 1_200_000}]
+    assert result.rows == [{"p": "ex:project_atlas", "budget": 1_200_000}]
 
 
 def test_property_paths_follow_the_reporting_line(graph):
     result = execute(graph, """SELECT ?name WHERE {
-        ex:alf_eckbauer org:reportsTo+ ?m . ?m foaf:name ?name }""")
+        ex:employee_karla_hamilton org:reportsTo+ ?m . ?m foaf:name ?name }""")
     names = {row["name"] for row in result.rows}
-    assert "Raymund Austermühle" in names and len(names) == 3     # manager, head of Data & AI, CEO
+    assert "Paul Sweeney" in names and len(names) == 3     # manager, head of Data & AI, CEO
 
 
 def test_ask_and_construct(graph):
@@ -87,5 +87,5 @@ def test_update_reports_added_and_removed_triples(graph):
 
 def test_each_session_gets_its_own_copy(graph):
     original = len(fresh_graph())
-    execute(graph, "DELETE WHERE { ex:alf_eckbauer ?p ?o }")
+    execute(graph, "DELETE WHERE { ex:employee_karla_hamilton ?p ?o }")
     assert len(graph) < original and len(fresh_graph()) == original

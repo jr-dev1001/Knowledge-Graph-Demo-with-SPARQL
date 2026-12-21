@@ -1,4 +1,4 @@
-/* Quillmoor knowledge graph: app styles on top of the theme in .streamlit/config.toml.
+/* Acme knowledge graph: app styles on top of the theme in .streamlit/config.toml.
    One idea runs through everything: each kind of thing has a shape and a colour, and the
    same shape appears in text, buttons and the graph canvas. Colour is never decoration. */
 

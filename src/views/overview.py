@@ -34,7 +34,7 @@ def render() -> None:
     g = st.session_state.graph
     c = counts(g)
     person, project = _hero_fact(g)
-    lede = (f"This is one of <strong>{len(g):,} facts</strong> about Quillmoor, a fictional software company of "
+    lede = (f"This is one of <strong>{len(g):,} facts</strong> about Acme, a fictional software company of "
             f"{c['employee']} people. Each fact links two things, like a person to the project they lead. "
             "Follow the links to see who knows what, who works with whom, and where a team is short of a skill.")
     st.html(ui.hero((KIND_BY_KEY["employee"], person), "leads", (KIND_BY_KEY["project"], project), lede))
@@ -80,6 +80,6 @@ def render() -> None:
         df = pd.DataFrame(result.rows, columns=result.columns)
         charts.chart_with_table(df, charts.ranked_bars(df, "skill", "people", KIND_BY_KEY["skill"].color, "People"), "skills")
 
-    ui.footer("Quillmoor and everyone in it are fictional. The data was generated once from a fixed seed, so every "
+    ui.footer("Acme and everyone in it are fictional. The data was generated once from a fixed seed, so every "
               "visitor starts from the same graph; your changes stay in your own browser session. "
               "Built with rdflib, Streamlit and vis-network.")

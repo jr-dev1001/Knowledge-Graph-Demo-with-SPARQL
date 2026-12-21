@@ -1,6 +1,6 @@
-# Quillmoor: a knowledge graph you can explore and query
+# Acme: a knowledge graph you can explore and query
 
-A Streamlit app for exploring a **knowledge graph** of a fictional software company, Quillmoor, which has 117 people, 18 projects, 44 skills, 9 departments and 5 offices. You can follow the links between them, ask questions in **SPARQL** (or in plain English), and change the data safely.
+A Streamlit app for exploring a **knowledge graph** of a fictional software company, Acme, which has 117 people, 18 projects, 44 skills, 9 departments and 5 offices. You can follow the links between them, ask questions in **SPARQL** (or in plain English), and change the data safely.
 
 The **Learn** page explains how it all works, step by step, using the project's own files: how the ontology was designed, how the knowledge graph is built from RDF triples, how SPARQL queries it, and how a language model writes SPARQL once it is given the graph's schema.
 
@@ -57,7 +57,7 @@ The Learn page teaches the whole pipeline in four chapters. Each chapter pairs a
 
 The ontology's classes are `ex:Employee` (a `foaf:Person`), `ex:Project`, `ex:Skill`, `ex:SkillCategory`, `ex:Department` (an `org:OrganizationalUnit`) and `ex:Office` (an `org:Site`). People have a title, level and hire date. They report to a manager, belong to a department, work from an office, have skills (`ex:hasSkill`, with `ex:expertIn` for experts) and work on projects (`ex:worksOn`, with `ex:leads` for the lead). Projects have a status, dates, a budget, an owning department and required skills.
 
-IRIs are readable, for example `ex:alf_eckbauer`, `ex:proj_atlas`, `ex:skill_rust`, `ex:dept_engineering` and `ex:office_lisbon`.
+IRIs are readable, for example `ex:employee_karla_hamilton`, `ex:project_atlas`, `ex:skill_rust`, `ex:department_engineering` and `ex:office_lisbon`.
 
 The data was generated to contain real findings: three projects lack a skill they need, a few skills are held by only two or three people, and reporting lines run up to four levels deep. To regenerate it, for example after changing the generator:
 
@@ -149,4 +149,4 @@ The tests never call the OpenAI API. They use a fake client and ignore any key i
 * [rdflib](https://rdflib.readthedocs.io/) (BSD) for the graph and SPARQL. [pySHACL](https://github.com/RDFLib/pySHACL) (Apache 2.0) for validation. [Streamlit](https://streamlit.io/) (Apache 2.0) for the interface. [Altair](https://altair-viz.github.io/) (BSD) for the charts.
 * [vis-network](https://visjs.github.io/vis-network/) 9.1.2, dual licensed under Apache 2.0 and MIT, is included in `src/assets/` with its licence header.
 * [IBM Plex](https://github.com/IBM/plex) fonts, under the SIL Open Font License; see `src/static/fonts/OFL.txt`.
-* Names were generated with [Faker](https://faker.readthedocs.io/). Quillmoor and everyone in it are fictional.
+* Names were generated with [Faker](https://faker.readthedocs.io/). Acme and everyone in it are fictional.

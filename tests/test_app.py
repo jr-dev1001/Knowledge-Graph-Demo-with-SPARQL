@@ -4,7 +4,7 @@ from streamlit.testing.v1 import AppTest
 
 from conftest import APP, SRC
 
-ALF = "alf_eckbauer"
+EXAMPLE_PERSON = "employee_karla_hamilton"
 
 
 def page(module: str) -> AppTest:
@@ -71,17 +71,17 @@ def test_open_in_editor_loads_the_query():
 def test_explore_follows_links():
     app = page("explore")
     assert app.selectbox(key="focus").value == "company"
-    app.selectbox(key="focus").set_value(ALF)
+    app.selectbox(key="focus").set_value(EXAMPLE_PERSON)
     run(app)
     keys = [b.key for b in app.button if b.key and b.key.startswith("go-")]
-    assert "go-employee-0-denise_stephens" in keys    # reports to
-    next(b for b in app.button if b.key == "go-employee-0-denise_stephens").click()
+    assert "go-employee-0-employee_jamie_gentry" in keys    # reports to
+    next(b for b in app.button if b.key == "go-employee-0-employee_jamie_gentry").click()
     run(app)
-    assert app.session_state["focus"] == "denise_stephens"
-    assert any(b.label == "Alf Eckbauer" for b in app.button)   # now listed as a direct report
+    assert app.session_state["focus"] == "employee_jamie_gentry"
+    assert any(b.label == "Karla Hamilton" for b in app.button)   # now listed as a direct report
 
 
-@pytest.mark.parametrize("focus", ["proj_atlas", "skill_rust", "dept_engineering", "office_lisbon"])
+@pytest.mark.parametrize("focus", ["project_atlas", "skill_rust", "department_engineering", "office_lisbon"])
 def test_every_kind_can_be_focused(focus):
     app = page("explore")
     app.selectbox(key="focus").set_value(focus)
@@ -133,7 +133,7 @@ def test_insert_runs_on_click_and_restore_undoes_it():
 
 def test_delete_waits_for_confirmation():
     app = page("query")
-    example(app, "Move Alf Eckbauer to Lisbon").click()
+    example(app, "Move Karla Hamilton to Lisbon").click()
     run(app)
     button(app, "Run update").click()
     run(app)
@@ -155,7 +155,7 @@ def test_cancel_and_editing_both_drop_a_pending_delete():
     assert app.session_state["pending"] is None and not app.warning
     button(app, "Run update").click()
     run(app)
-    app.text_area(key="editor").input("DELETE WHERE { ex:alf_eckbauer ?p ?o }")
+    app.text_area(key="editor").input("DELETE WHERE { ex:employee_karla_hamilton ?p ?o }")
     run(app)
     assert app.session_state["pending"] is None and "Yes, run it" not in [b.label for b in app.button]
 
